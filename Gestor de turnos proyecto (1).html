@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gestor de turnos proyecto</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#EEF2F1;--surface:#FFFFFF;--ink:#13292C;--mute:#5B6E70;--line:#D3DCDB;--accent:#1B6B5A;--accent-ink:#FFFFFF;--soft:#DCEBE6;--warn:#B3412F;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1C1E;--surface:#172829;--ink:#E7F0EE;--mute:#93A9A9;--line:#2A3F41;--accent:#58C2A8;--accent-ink:#06211B;--soft:#1E3A37;--warn:#F08A76}}
+:root[data-theme="dark"]{--bg:#0F1C1E;--surface:#172829;--ink:#E7F0EE;--mute:#93A9A9;--line:#2A3F41;--accent:#58C2A8;--accent-ink:#06211B;--soft:#1E3A37;--warn:#F08A76}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;margin:0;line-height:1.15}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+h1{font-size:30px;font-weight:700}
+.tabs{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px}
+.tabs button{border:0;background:none;color:var(--mute);font:500 15px Figtree,system-ui,sans-serif;padding:8px 14px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+h2{font-size:19px;margin-bottom:12px}
+.svc{display:grid;gap:8px}
+.svc button{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px Figtree,system-ui,sans-serif;cursor:pointer}
+.svc small,.mute{color:var(--mute);font-size:14px;font-weight:400}
+.svc button[aria-pressed="true"],.slots button[aria-pressed="true"],.days button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.svc button[aria-pressed="true"] small{color:inherit;opacity:.85}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.days button{flex:0 0 auto;width:62px;padding:10px 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 13px Figtree,system-ui,sans-serif;cursor:pointer;text-align:center}
+.days b{display:block;font:700 22px "Bricolage Grotesque",Figtree,sans-serif}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.slots button{padding:10px 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 15px Figtree,system-ui,sans-serif;cursor:pointer}
+.slots button:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+label{display:block;font-weight:500;margin-bottom:12px}
+input[type=text],input[type=tel],input[type=date]{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:400 16px Figtree,system-ui,sans-serif}
+.primary{width:100%;padding:13px;border:0;border-radius:11px;background:var(--accent);color:var(--accent-ink);font:600 16px Figtree,system-ui,sans-serif;cursor:pointer}
+.primary:disabled{opacity:.4;cursor:not-allowed}
+.ghost{border:1px solid var(--line);background:none;color:var(--ink);border-radius:9px;padding:7px 12px;font:500 14px Figtree,system-ui,sans-serif;cursor:pointer}
+.danger{border-color:var(--warn);color:var(--warn)}
+.ok{background:var(--soft);border-radius:12px;padding:16px;margin-bottom:14px}
+.ok h2{margin-bottom:4px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.time{font:700 20px "Bricolage Grotesque",Figtree,sans-serif;min-width:62px}
+.grow{flex:1;min-width:0}
+.err{color:var(--warn);font-size:14px;margin:0 0 10px}
+.empty{padding:18px 0;color:var(--mute)}
+.bar{display:flex;gap:12px;align-items:end;margin-bottom:6px}
+.bar label{flex:1;margin:0}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:696px;margin:0 auto;background:var(--accent);color:var(--accent-ink);padding:14px 16px;border-radius:12px;font-weight:600;z-index:5}
+.badge{background:var(--warn);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:6px}
+a.wa{display:block;text-align:center;text-decoration:none;margin-bottom:10px}
+.row{flex-wrap:wrap}
+.acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+:root{--bg:#F2F3F5;--ink:#161B22;--mute:#5E6772;--line:#D6DAE0;--accent:#1E3A5F;--soft:#DDE5F0;--warn:#B8352B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151B;--surface:#1A2029;--ink:#ECEFF3;--mute:#98A2AF;--line:#2B3441;--accent:#82B1E6;--accent-ink:#0A1E36;--soft:#1F3047;--warn:#F08A76}}
+:root[data-theme="dark"]{--bg:#11151B;--surface:#1A2029;--ink:#ECEFF3;--mute:#98A2AF;--line:#2B3441;--accent:#82B1E6;--accent-ink:#0A1E36;--soft:#1F3047;--warn:#F08A76}
+header{border-top:8px solid transparent;border-image:repeating-linear-gradient(135deg,#B8352B 0 12px,#FFFFFF 12px 24px,#1E3A5F 24px 36px) 1;padding-top:16px}
+h1,h2,h3,.time,.days b{font-family:Oswald,"Bricolage Grotesque",Figtree,system-ui,sans-serif}
+h1{font-size:32px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+h2{font-weight:500;letter-spacing:.01em;font-size:21px}
+.hero{display:flex;align-items:center;gap:18px;padding:20px;border-radius:18px;margin-bottom:14px;color:#fff;background:linear-gradient(135deg,#12213A,#244A7C)}
+.hero h2{font-size:27px;margin-bottom:4px}
+.hero p{margin:0;opacity:.88}
+.pole{flex:0 0 34px;height:88px;border-radius:17px;border:3px solid rgba(255,255,255,.92);background:repeating-linear-gradient(45deg,#C8372D 0 10px,#FFFFFF 10px 20px,#2A5CA8 20px 30px);box-shadow:inset 7px 0 9px rgba(255,255,255,.35),inset -7px 0 9px rgba(0,0,0,.3);animation:pole 1.6s linear infinite}
+@keyframes pole{to{background-position:0 42.43px}}
+@media (prefers-reduced-motion:reduce){.pole{animation:none}}
+section.card{border-radius:18px;box-shadow:0 14px 28px -22px rgba(19,34,60,.5)}
+#app{counter-reset:s}
+section.step h2{display:flex;align-items:center;gap:10px}
+section.step h2::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:600 15px Figtree,system-ui,sans-serif}
+.svc button{padding:16px;transition:transform .1s,border-color .15s}
+.svc button>small{font:500 19px Oswald,system-ui,sans-serif;color:var(--ink)}
+.svc button[aria-pressed="true"]>small{color:inherit}
+.svc button:hover,.slots button:not(:disabled):hover,.days button:hover{border-color:var(--accent)}
+.days button{width:66px;padding:12px 0;border-radius:14px}
+.days b{font-weight:500;font-size:24px}
+.slots button{padding:12px 0;border-radius:12px}
+.primary{padding:15px;border-radius:14px;font-size:17px;transition:transform .1s}
+.primary:active:not(:disabled),.ghost:active,.svc button:active{transform:scale(.98)}
+.ok{background:var(--surface);border:2px dashed var(--accent);border-radius:18px;padding:20px;text-align:center}
+.ok h2::before{content:"✓";display:grid;place-items:center;width:44px;height:44px;margin:0 auto 10px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:600 24px Figtree,system-ui,sans-serif}
+.row{border:0;border-left:4px solid var(--accent);border-radius:10px;background:var(--bg);padding:12px 12px 12px 14px;margin-bottom:8px}
+.time{font-weight:500;font-size:24px}
+.mv{flex-basis:100%;background:var(--bg);border-radius:10px;padding:12px}
+select{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:400 16px Figtree,system-ui,sans-serif}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Gestor de turnos</h1><div class="mute">Proyecto · Barbería</div></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-res" aria-selected="true">Reservar</button>
+    <button role="tab" id="t-age" aria-selected="false">Agenda</button>
+  </div>
+</header>
+<div id="app"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+</main>
+<script>
+const SERVICES=[
+ {id:'corte',n:'Corte clásico',d:30,p:'$8.000'},
+ {id:'barba',n:'Barba',d:30,p:'$6.000'},
+ {id:'combo',n:'Corte + barba',d:60,p:'$13.000'},
+ {id:'nino',n:'Corte niño',d:30,p:'$6.500'}];
+const OPEN=10*60,CLOSE=20*60,BREAK=[0,0],STEP=30,KEY='turnos-v1';
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
+let bookings=[],tab='res',st={svc:null,date:null,time:null,done:null,err:''},ag={date:iso(new Date()),ask:null};
+
+function load(){try{const r=localStorage.getItem(KEY);bookings=r?JSON.parse(r):[]}catch(e){bookings=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(bookings))}catch(e){}}
+const WA='';/* número de WhatsApp del comercio, solo dígitos con código de país */
+let db=null,shared=false,isAdmin=false,slots=[],fresh=0,toast='',slotsLoaded=false,mine=[],skip=new Set();
+function occupied(){return shared?slots:bookings.filter(b=>b.status!=='pospuesto')}
+function loadMine(){try{mine=JSON.parse(localStorage.getItem('mis-turnos-v1')||'[]')}catch(e){mine=[]}}
+function saveMine(){try{localStorage.setItem('mis-turnos-v1',JSON.stringify(mine))}catch(e){}}
+function keep(b){mine.push(b);saveMine()}
+function alive(b){if(b.unsaved)return true;if(shared)return !slotsLoaded||slots.some(x=>x.date===b.date&&x.start===b.start);return bookings.some(x=>x.id===b.id&&x.status!=='pospuesto')}
+function waCancel(b){if(!WA)return '<span class="mute">Contactá al comercio</span>';const d=parse(b.date);
+  return `<a class="ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('Hola, quiero cancelar mi turno del '+DIAS[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()]+' a las '+hm(b.start)+'. Nombre: '+b.name)}">Cancelar por WhatsApp</a>`}
+function cancelMine(id){const b=mine.find(x=>x.id===id);mine=mine.filter(x=>x.id!==id);saveMine();st.cask=null;
+  if(b&&b.unsaved){render();return}
+  if(shared)db.doc('bookings/'+id).delete().then(()=>db.doc('slots/'+id).delete()).catch(()=>{});
+  else{bookings=bookings.filter(x=>x.id!==id);save()}
+  render()}
+function mineView(){const today=iso(new Date());
+  const l=mine.filter(b=>b.date>=today&&alive(b)).sort((a,b)=>(a.date+hm(a.start)).localeCompare(b.date+hm(b.start)));
+  if(!l.length)return '';
+  return '<section class="card"><h2>Tus turnos</h2>'+l.map(b=>{const s=svcOf(b.svc),d=parse(b.date);let act;
+    if(b.unsaved)act=waCancel(b);
+    else if(st.cask===b.id)act=`<span class="acts"><button class="ghost danger" data-cyes="${b.id}">Sí, cancelar</button><button class="ghost" data-cno="1">No</button></span>`;
+    else act=`<button class="ghost" data-cmine="${b.id}">Cancelar</button>`;
+    return `<div class="row"><div class="grow"><strong>${DIAS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()]} · ${hm(b.start)}</strong><br><span class="mute">${s.n}${b.unsaved?' · sin confirmar':''}</span></div>${act}</div>`}).join('')+'</section>'}
+function hero(){return '<div class="hero"><div class="pole" aria-hidden="true"></div><div><h2>Reservá tu turno</h2><p>Elegí servicio, día y horario. Lunes a sábado, de 10 a 20 h.</p></div></div>'}
+function find(id){return bookings.find(x=>x.id===id)}
+function patch(id,p){const b=find(id);if(!b)return;
+  if(shared)db.doc('bookings/'+id).update(p).catch(()=>{});
+  else{Object.assign(b,p);save();render()}}
+function moveBooking(id,p){const b=find(id);if(!b)return;ag.move=null;ag.date=p.date;p.status='pendiente';
+  if(shared){db.doc('slots/'+id).set({date:p.date,start:p.start,dur:b.dur}).then(()=>db.doc('bookings/'+id).update(p)).catch(()=>{})}
+  else{Object.assign(b,p);save()}
+  render()}
+function holdBooking(id){const b=find(id);if(!b)return;ag.move=null;
+  if(shared){db.doc('slots/'+id).delete().then(()=>db.doc('bookings/'+id).update({status:'pospuesto'})).catch(()=>{})}
+  else{b.status='pospuesto';save()}
+  render()}
+function mover(b){const dt=ag.mdate||b.date;let o='';
+  if(parse(dt).getDay()!==0)for(let m=OPEN;m<CLOSE;m+=STEP)if(isFree(dt,m,b.dur))o+=`<option value="${m}">${hm(m)}</option>`;
+  return `<div class="mv"><label>Nueva fecha<input type="date" id="mdate" value="${dt}" min="${iso(new Date())}"></label><label>Horario<select id="mtime">${o||'<option value="">Sin horarios libres</option>'}</select></label><p class="mute" style="margin:0 0 10px">El horario anterior queda libre apenas lo muevas.</p><div class="acts" style="justify-content:flex-start"><button class="ghost" id="mgo">Mover turno</button><button class="ghost" id="mhold">Posponer sin fecha</button><button class="ghost" data-no="1">Cerrar</button></div></div>`}
+function waLink(b){if(!WA)return '';const s=svcOf(b.svc),d=parse(b.date);
+  const t=encodeURIComponent('Hola, reservé un turno: '+s.n+', '+DIAS[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()]+' a las '+hm(b.start)+'. Nombre: '+b.name+'. Tel: '+b.tel);
+  return '<a class="primary wa" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+t+'">Avisar al comercio por WhatsApp</a>'}
+function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.25)}catch(e){}}
+function notify(b,kind){const s=svcOf(b.svc),d=parse(b.date);fresh++;
+  toast=(kind||'Nuevo turno')+': '+b.name+', '+DIAS[d.getDay()]+' '+d.getDate()+' '+MESES[d.getMonth()]+' '+hm(b.start)+(s?' ('+s.n+')':'');
+  document.title='('+fresh+') Gestor de turnos proyecto';beep();setTimeout(()=>{toast='';render()},8000)}
+async function initShared(){
+  try{
+    const u=await claude.use('user'),d=await claude.use('db');
+    if(!d)return;
+    db=d;shared=true;isAdmin=!!u&&((await u.canEdit())||(await u.isOwner()));
+    let first=true;
+    db.collection('slots').onSnapshot(s=>{slots=s.docs.map(x=>x.data());slotsLoaded=true;render()},()=>{});
+    if(isAdmin)db.collection('bookings').onSnapshot(s=>{
+      bookings=s.docs.map(x=>({id:x.id,...x.data()}));
+      if(!first)s.docChanges().forEach(c=>{if(c.type==='added')notify(c.doc.data());if(c.type==='removed'&&!skip.has(c.doc.id))notify(c.doc.data(),'Turno cancelado')});
+      first=false;render()},()=>{});
+    render()
+  }catch(e){}
+}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parse(s){const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)}
+function hm(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function svcOf(id){return SERVICES.find(s=>s.id===id)||{id,n:'Turno',d:30,p:''}}
+function nextDays(){const out=[],d=new Date();while(out.length<21){if(d.getDay()!==0)out.push(iso(d));d.setDate(d.getDate()+1)}return out}
+function isFree(date,start,dur){
+  const end=start+dur;
+  if(start<OPEN||end>CLOSE)return false;
+  if(start<BREAK[1]&&end>BREAK[0])return false;
+  if(date===iso(new Date())){const n=new Date();if(start<=n.getHours()*60+n.getMinutes())return false}
+  return !occupied().some(b=>b.date===date&&start<b.start+b.dur&&end>b.start)}
+
+function viewReserve(){
+  const days=nextDays();
+  if(st.done){const b=st.done,s=svcOf(b.svc),d=parse(b.date);
+    return `<div class="ok"><h2>${b.unsaved?'Pedido listo para enviar':'Turno confirmado'}</h2><p style="margin:0">${esc(b.name)}, ${b.unsaved?'mandalo por WhatsApp para que lo confirmen: ':'te esperamos '}el ${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]} a las ${hm(b.start)} para ${s.n.toLowerCase()} (${s.d} min).</p></div>
+    ${waLink(b)}<button class="primary" id="again" style="margin-bottom:14px">Reservar otro turno</button>${mineView()}`}
+  let h=hero()+mineView()+`<section class="card step"><h2>Elegí el servicio</h2><div class="svc">`+
+    SERVICES.map(s=>`<button data-svc="${s.id}" aria-pressed="${st.svc===s.id}"><span>${s.n}<br><small>${s.d} min</small></span><small>${s.p}</small></button>`).join('')+`</div></section>`;
+  if(st.svc){
+    h+=`<section class="card step"><h2>Elegí el día</h2><div class="days">`+days.map(x=>{const d=parse(x);return `<button data-date="${x}" aria-pressed="${st.date===x}">${DIAS[d.getDay()]}<b>${d.getDate()}</b>${MESES[d.getMonth()]}</button>`}).join('')+`</div></section>`}
+  if(st.svc&&st.date){
+    const dur=svcOf(st.svc).d;let sl='';
+    for(let m=OPEN;m<CLOSE;m+=STEP)sl+=`<button data-time="${m}" ${isFree(st.date,m,dur)?'':'disabled'} aria-pressed="${st.time===m}">${hm(m)}</button>`;
+    h+=`<section class="card step"><h2>Elegí el horario</h2><div class="slots">${sl}</div><p class="mute" style="margin:10px 0 0">Los horarios tachados ya están ocupados. Atendemos de lunes a sábado, de 10:00 a 20:00.</p></section>`}
+  if(st.svc&&st.date&&st.time!==null){
+    h+=`<section class="card step"><h2>Tus datos</h2>
+    <label>Nombre y apellido<input type="text" id="name" autocomplete="name"></label>
+    <label>Teléfono<input type="tel" id="tel" autocomplete="tel" inputmode="tel"></label>
+    <p class="err" id="err">${esc(st.err)}</p>
+    <button class="primary" id="book">Confirmar turno</button></section>`}
+  return h}
+
+function viewAgenda(){
+  const list=bookings.filter(b=>b.date===ag.date).sort((a,b)=>a.start-b.start);
+  const booked=list.reduce((t,b)=>t+b.dur,0);
+  const rows=list.length?list.map(b=>{
+    const s=svcOf(b.svc);
+    const act=ag.ask===b.id
+      ?`<span><button class="ghost danger" data-yes="${b.id}">Sí, cancelar</button> <button class="ghost" data-no="1">No</button></span>`
+      :(b.status==='cumplido'?'':`<span class="acts">${b.status==='pospuesto'?'':`<button class="ghost" data-done="${b.id}">Cumplido</button>`}<button class="ghost" data-move="${b.id}">${b.status==='pospuesto'?'Reprogramar':'Posponer'}</button><button class="ghost" data-cancel="${b.id}">Cancelar</button></span>`);
+    return `<div class="row"><div class="time">${hm(b.start)}</div><div class="grow"><strong>${esc(b.name)}</strong><br><span class="mute">${s.n} · hasta ${hm(b.start+b.dur)} · ${esc(b.tel)}${b.status==='cumplido'?' · <b>Cumplido</b>':b.status==='pospuesto'?' · <b>Pospuesto</b>':''}</span></div>${act}${ag.move===b.id?mover(b):''}</div>`}).join('')
+    :`<div class="empty">No hay turnos para este día. Compartí el link de la web para que reserven.</div>`;
+  return `<section class="card"><div class="bar"><label>Día<input type="date" id="agdate" value="${ag.date}"></label><button class="ghost" id="today">Hoy</button></div>
+  <p class="mute" style="margin:0 0 6px">${list.length} turno${list.length===1?'':'s'} · ${Math.round(booked/60*10)/10} h reservadas de 10 h</p>${rows}</section>`}
+
+function render(){
+  document.getElementById('t-res').setAttribute('aria-selected',tab==='res');
+  document.getElementById('t-age').setAttribute('aria-selected',tab==='age');
+  document.getElementById('t-age').hidden=shared&&!isAdmin;
+  document.getElementById('t-age').innerHTML='Agenda'+(fresh?'<span class="badge">'+fresh+'</span>':'');
+  const tt=document.getElementById('toast');tt.hidden=!toast;tt.textContent=toast;
+  document.getElementById('app').innerHTML=tab==='res'?viewReserve():viewAgenda();
+  const r=id=>document.getElementById(id);
+  document.querySelectorAll('[data-svc]').forEach(b=>b.onclick=()=>{st.svc=b.dataset.svc;st.time=null;render()});
+  document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{st.date=b.dataset.date;st.time=null;render()});
+  document.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{st.time=+b.dataset.time;st.err='';render();const n=r('name');if(n)n.scrollIntoView({block:'center'})});
+  if(r('again'))r('again').onclick=()=>{st={svc:null,date:null,time:null,done:null,err:''};render()};
+  document.querySelectorAll('[data-cmine]').forEach(b=>b.onclick=()=>{st.cask=b.dataset.cmine;render()});
+  document.querySelectorAll('[data-cno]').forEach(b=>b.onclick=()=>{st.cask=null;render()});
+  document.querySelectorAll('[data-cyes]').forEach(b=>b.onclick=()=>cancelMine(b.dataset.cyes));
+  if(r('book'))r('book').onclick=()=>{
+    const name=r('name').value.trim(),tel=r('tel').value.trim(),dur=svcOf(st.svc).d;
+    if(name.length<3||tel.replace(/\D/g,'').length<6){st.err='Completá tu nombre y un teléfono válido.';r('err').textContent=st.err;return}
+    if(!isFree(st.date,st.time,dur)){st.err='Ese horario se acaba de ocupar. Elegí otro.';st.time=null;render();return}
+    const b={id:Date.now().toString(36),svc:st.svc,date:st.date,start:st.time,dur,name,tel};
+    if(shared){db.doc('slots/'+b.id).set({date:b.date,start:b.start,dur:b.dur}).then(()=>db.doc('bookings/'+b.id).set(b)).then(()=>{keep(b);st.done=b;render()}).catch(()=>{const u={...b,unsaved:true};keep(u);st.done=u;render()});return}
+    bookings.push(b);save();keep(b);st.done=b;render()};
+  if(r('agdate'))r('agdate').onchange=e=>{if(e.target.value){ag.date=e.target.value;ag.ask=null;render()}};
+  if(r('today'))r('today').onclick=()=>{ag.date=iso(new Date());ag.ask=null;render()};
+  document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{ag.move=b.dataset.move;ag.mdate=null;ag.ask=null;render()});
+  document.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>patch(b.dataset.done,{status:'cumplido'}));
+  if(r('mdate'))r('mdate').onchange=e=>{if(e.target.value){ag.mdate=e.target.value;render()}};
+  if(r('mgo'))r('mgo').onclick=()=>{const v=r('mtime').value;if(v)moveBooking(ag.move,{date:r('mdate').value,start:+v})};
+  if(r('mhold'))r('mhold').onclick=()=>holdBooking(ag.move);
+  document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{ag.ask=b.dataset.cancel;render()});
+  document.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{ag.ask=null;ag.move=null;render()});
+  document.querySelectorAll('[data-yes]').forEach(b=>b.onclick=()=>{const id=b.dataset.yes;ag.ask=null;
+    if(shared){skip.add(id);db.doc('bookings/'+id).delete().then(()=>db.doc('slots/'+id).delete()).catch(()=>{});render()}
+    else{bookings=bookings.filter(x=>x.id!==id);save();render()}});
+}
+document.getElementById('t-res').onclick=()=>{tab='res';render()};
+document.getElementById('t-age').onclick=()=>{tab='age';fresh=0;document.title='Gestor de turnos proyecto';render()};
+load();loadMine();render();initShared();
+</script>
+</body>
+</html>
